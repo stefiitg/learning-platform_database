@@ -1,0 +1,87 @@
+<!DOCTYPE html>
+<html>
+<head>
+  <meta charset="utf-8">
+  <title>{{ table }}</title>
+  <link rel="stylesheet" href="{{ url_for('static', filename='style.css') }}">
+</head>
+<body>
+  <a href="{{ url_for('index') }}">← Înapoi</a>
+  <h1>{{ table }}</h1>
+
+  {% with messages = get_flashed_messages() %}
+    {% if messages %}
+      <ul class="flash">
+        {% for m in messages %}
+          <li>{{ m }}</li>
+        {% endfor %}
+      </ul>
+    {% endif %}
+  {% endwith %}
+
+  <form method="get" action="{{ url_for('tabel') }}">
+    <label>Tabel:</label>
+    <select name="name">
+      {% for t in tables %}
+        <option value="{{ t }}" {% if t == table %}selected{% endif %}>{{ t }}</option>
+      {% endfor %}
+    </select>
+
+    <label>Sortare:</label>
+    <select name="sort">
+      <option value="">(fără sortare)</option>
+      {% for c in columns %}
+        <option value="{{ c }}" {% if c == sort_col %}selected{% endif %}>{{ c }}</option>
+      {% endfor %}
+    </select>
+
+    <select name="order">
+      <option value="ASC" {% if order == "ASC" %}selected{% endif %}>ASC</option>
+      <option value="DESC" {% if order == "DESC" %}selected{% endif %}>DESC</option>
+    </select>
+
+    <button type="submit">Afișează</button>
+  </form>
+
+  <table>
+    <thead>
+      <tr>
+        {% for c in columns %}
+          <th>{{ c }}</th>
+        {% endfor %}
+        <th>Acțiuni</th>
+      </tr>
+    </thead>
+
+    <tbody>
+      {% for r in rows %}
+        <tr>
+          {% for v in r %}
+            <td>{{ v }}</td>
+          {% endfor %}
+
+          <td>
+            <!-- EDIT link: PK-urile se trimit ca query string -->
+            <a class="btn"
+               href="{{ url_for('edit_form', table=table) }}{% for pk in pk_cols %}{{ '?'+pk+'='+ (r[columns.index(pk)]|string) if loop.first else '&'+pk+'='+ (r[columns.index(pk)]|string) }}{% endfor %}">
+              Editează
+            </a>
+
+            <!-- DELETE -->
+            <form method="post"
+                  action="{{ url_for('delete_row', table=table) }}"
+                  style="display:inline;"
+                  onsubmit="return confirm('Sigur ștergi?');">
+              {% for pk in pk_cols %}
+                {% set idx = columns.index(pk) %}
+                <input type="hidden" name="{{ pk }}" value="{{ r[idx] }}">
+              {% endfor %}
+              <button type="submit">Șterge</button>
+            </form>
+          </td>
+        </tr>
+      {% endfor %}
+    </tbody>
+  </table>
+</body>
+</html>

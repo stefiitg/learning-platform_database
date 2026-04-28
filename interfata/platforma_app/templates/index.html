@@ -1,0 +1,27 @@
+<!DOCTYPE html>
+<html>
+<head>
+  <meta charset="utf-8">
+  <title>Proiect BD</title>
+  <link rel="stylesheet" href="{{ url_for('static', filename='style.css') }}">
+</head>
+<body>
+  <h1>Platforma de învățare online</h1>
+
+  <h2>Alege un tabel</h2>
+  <ul>
+    {% for t in tables %}
+      <li><a href="{{ url_for('tabel') }}?name={{ t }}">{{ t }}</a></li>
+    {% endfor %}
+  </ul>
+
+  <hr>
+
+  <h2>Cerințe</h2>
+  <ul>
+    <li><a href="{{ url_for('cerere_complexa') }}">(c) Cerere complexa: 3 tabele + 2 condiții</a></li>
+    <li><a href="{{ url_for('grupare_having') }}">(d) Grupare: functii grup + HAVING</a></li>
+
+  </ul>
+</body>
+</html>
